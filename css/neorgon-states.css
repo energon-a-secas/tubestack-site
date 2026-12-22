@@ -1,0 +1,103 @@
+/* ══════════════════════════════════════════════════════════════
+   Neorgon States Kit: states.css
+   What a tool shows when it is not showing a result: working, failed, empty,
+   and the two labels that keep a result honest (this is a sample; this is how
+   the number was made).
+   Canonical source: packages/neorgon-ui/states/
+   Vendored per site as css/neorgon-states.css. Do not edit copies.
+
+   Like the Parts Kit: no custom property is declared here, only read, always
+   with a fallback, and no text is under 14px.
+   ══════════════════════════════════════════════════════════════ */
+
+.neo-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: var(--neo-status-pad, 20px 4px);
+  color: var(--text-primary, #f0f0f0);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.neo-status[hidden] { display: none; }
+.neo-status__text { min-width: 0; max-width: 60ch; }
+.neo-status__title { display: block; font-weight: 700; }
+.neo-status__note { display: block; color: var(--text-secondary, #c4c8d4); font-size: .9375rem; }
+.neo-status__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* The Energon hexagon, filling while there is work. It says "working" to the
+   eye; the words beside it say what, to everyone. */
+.neo-status__mark {
+  flex: none;
+  width: 26px;
+  height: 30px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(0deg, var(--neo-status-hue, var(--accent-bright, #e08fdf)) 50%, rgb(255 255 255 / 16%) 50%);
+  background-size: 100% 200%;
+  animation: neo-status-fill 1.6s ease-in-out infinite;
+}
+@keyframes neo-status-fill { from { background-position: 0 0; } to { background-position: 0 100%; } }
+.neo-status[data-state="failed"] .neo-status__mark,
+.neo-status[data-state="empty"] .neo-status__mark { animation: none; background: rgb(255 255 255 / 16%); }
+.neo-status[data-state="failed"] .neo-status__mark { background: var(--danger, #f87171); }
+
+.neo-status button,
+.neo-sample button,
+.neo-sample a.neo-sample__go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong, rgb(255 255 255 / 26%));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary, #f0f0f0);
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.neo-status button:hover,
+.neo-sample button:hover,
+.neo-sample a.neo-sample__go:hover { border-color: var(--accent-bright, #e08fdf); }
+.neo-status button:focus-visible,
+.neo-sample button:focus-visible,
+.neo-sample a.neo-sample__go:focus-visible { outline: 2px solid var(--neo-focus, var(--accent-bright, #e08fdf)); outline-offset: 2px; }
+
+/* ── This is a sample ─────────────────────────────────────────
+   Above the result it describes, never in a footer. */
+.neo-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: var(--neo-sample-margin, 0 0 16px);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--border-strong, rgb(255 255 255 / 22%));
+  border-radius: 12px;
+  background: var(--surface-1, rgb(255 255 255 / 5%));
+  color: var(--text-primary, #f0f0f0);
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+.neo-sample[hidden] { display: none; }
+.neo-sample__text { flex: 1 1 16rem; min-width: 0; }
+
+/* ── How this number was made ─────────────────────────────────
+   Directly under or beside the number: "Simulated run", "Estimate, prices
+   from 3 December", "Your own rating". */
+.neo-basis {
+  margin: 4px 0 0;
+  color: var(--text-secondary, #c4c8d4);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neo-status__mark { animation: none; background: var(--neo-status-hue, var(--accent-bright, #e08fdf)); }
+}
+@media (forced-colors: active) {
+  .neo-status__mark { forced-color-adjust: none; }
+}

@@ -2,9 +2,9 @@
 import { convex, api, state, getLoggedInUser, setLoggedInUser, setUserRole } from './state.js';
 
 async function q(fn, args = {}) {
-  if (!convex) return null;
+  if (!convex) { state.failed = true; return null; }
   try { return await convex.query(fn, args); }
-  catch (e) { console.error(fn, e); return null; }
+  catch (e) { console.error(fn, e); state.failed = true; return null; }
 }
 
 async function m(fn, args = {}) {

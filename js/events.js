@@ -23,15 +23,28 @@ function parseHash() {
   }
 }
 
+let turn = 0;
+
+/** Load what a view shows, then draw it. A view the reader has left is dropped. */
+async function show(load) {
+  const mine = ++turn;
+  state.pending = true;
+  state.failed = false;
+  renderView();
+  await load();
+  if (mine !== turn) return false;
+  state.pending = false;
+  renderView();
+  return true;
+}
+
 async function navigate() {
   parseHash();
-  renderView();
-  if (state.view === 'feed') await loadFeed().then(renderView);
-  if (state.view === 'explore') await loadExplore().then(renderView);
-  if (state.view === 'stack') await loadMyStack().then(renderView);
+  if (state.view === 'feed') await show(loadFeed);
+  if (state.view === 'explore') await show(loadExplore);
+  if (state.view === 'stack') await show(loadMyStack);
   if (state.view === 'user') {
-    await loadUserProfile(state.viewParam);
-    renderView();
+    if (!await show(() => loadUserProfile(state.viewParam))) return;
     // Load real follower count
     if (state.profileUser) {
       const counts = await getFollowerCounts(state.profileUser.id);
@@ -56,8 +69,7 @@ async function navigate() {
     }
   }
   if (state.view === 'collection') {
-    await loadCollection(state.viewParam);
-    renderView();
+    await show(() => loadCollection(state.viewParam));
   }
 }
 
