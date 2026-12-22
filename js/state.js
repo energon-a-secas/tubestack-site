@@ -131,6 +131,8 @@ export const state = {
   collectionDetail: null,
   searchResults: [],
   loading: false,
+  pending: false,         // the current view is waiting for its first answer
+  failed: false,          // its last request did not come back
   sortBy: 'date',         // 'date' | 'subscribers' | 'name'
   highlights: {},         // channelId -> highlights[] mapping
 };

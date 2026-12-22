@@ -1,4 +1,5 @@
 // ── DOM rendering ────────────────────────────────────────────
+import { createStatus } from './neorgon-states.js';
 import { state, getLoggedInUser, CATEGORIES } from './state.js';
 import { escHtml, escAttr, formatCount, timeAgo } from './utils.js';
 import { matchBadgeClass, matchLabel } from './social.js';
@@ -20,11 +21,40 @@ const ICON = {
 
 const app = () => document.getElementById('app');
 
+const WAITING = {
+  feed: 'Loading the channels people added',
+  explore: 'Loading the members',
+  stack: 'Loading your stack',
+  user: 'Loading this stack',
+  collection: 'Loading the collection',
+};
+
+function hasContent() {
+  switch (state.view) {
+    case 'explore': return state.publicUsers.length > 0;
+    case 'stack': return !getLoggedInUser() || state.myChannels.length > 0;
+    case 'user': return state.profileUser?.username === state.viewParam;
+    case 'collection': return state.collectionDetail !== null;
+    default: return state.trending.length > 0 || state.recentChannels.length > 0;
+  }
+}
+
 export function renderView() {
   const el = app();
   if (!el) return;
   updateNav();
   updateAuthUI();
+
+  // "No members yet" and "Log in to start" are answers. Until the request has
+  // come back, say what is being waited for instead.
+  if (!hasContent() && (state.pending || state.failed)) {
+    el.innerHTML = '<div id="viewStatus"></div>';
+    const status = createStatus(document.getElementById('viewStatus'), { region: el, delay: 0 });
+    if (state.pending) status.loading(WAITING[state.view] || WAITING.feed);
+    else status.failed('TubeStack could not be reached', { retry: () => window.dispatchEvent(new Event('hashchange')) });
+    return;
+  }
+  el.setAttribute('aria-busy', 'false');
 
   switch (state.view) {
     case 'feed':    el.innerHTML = renderFeed(); break;
